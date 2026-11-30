@@ -23,16 +23,16 @@ COMMIT = "deadbeef" * 8
 def make_root(tmp):
     """A minimal synthetic repo: ledger, function table, one source, one lifted, one header."""
     root = Path(tmp) / "repo"
-    (root / "src" / "work8" / "x").mkdir(parents=True)
+    (root / "src" / "game" / "x").mkdir(parents=True)
     (root / "src_lifted").mkdir(parents=True)
     (root / "shared" / "include").mkdir(parents=True)
-    (root / "src" / "work8" / "x" / "func_00100000.c").write_text("void f(void){}\n")
+    (root / "src" / "game" / "x" / "func_00100000.c").write_text("void f(void){}\n")
     (root / "src_lifted" / "func_00100100.c").write_text("// LIFTED\nvoid g(void){}\n")
     (root / "shared" / "include" / "albw_types.h").write_text("typedef unsigned int u32;\n")
     ledger = {
-        "00100000": {"path": "src/work8/x/func_00100000.c", "cc": "4.1/b1049",
+        "00100000": {"path": "src/game/x/func_00100000.c", "cc": "4.1/b1049",
                      "flags": "-O3", "status": "honest", "hack_reasons": []},
-        "00100010": {"path": "src/work8/x/func_00100000.c", "cc": "4.1/b1049",
+        "00100010": {"path": "src/game/x/func_00100000.c", "cc": "4.1/b1049",
                      "flags": "-O3", "status": "hack", "hack_reasons": ["weak"]},
         "00100100": {"path": "src_lifted/func_00100100.c", "cc": "4.1/b1049",
                      "status": "lifted"},
@@ -54,7 +54,7 @@ class BundleTests(unittest.TestCase):
             self.assertEqual(m["kind"], "albw-export-bundle")
             self.assertEqual(m["commit"], COMMIT)
             for name in ("manifest.json", "slots.json", "dispatch.json", "funcs.json",
-                         "src/work8/x/func_00100000.c", "src_lifted/func_00100100.c",
+                         "src/game/x/func_00100000.c", "src_lifted/func_00100100.c",
                          "shared/include/albw_types.h"):
                 self.assertTrue((out / name).is_file(), name)
             slots = json.loads((out / "slots.json").read_text())["slots"]
@@ -94,6 +94,22 @@ class BundleTests(unittest.TestCase):
             m3 = export.write_bundle(str(root), str(Path(tmp) / "b3"), commit="0" * 40)
             self.assertNotEqual(m1["bundle_sha256"], m3["bundle_sha256"])
 
+    def test_bundle_hash_pins_slots_and_dispatch(self):
+        """A dirty-tree export with a --commit override must not collide with
+        the clean bundle: bundle_sha256 also covers slots/dispatch (ledger),
+        not just {commit, files}."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = make_root(tmp)
+            m1, _s, _d = export.build_manifest(str(root), COMMIT)
+            # change only the ledger (shipped files untouched) -> files identical,
+            # slots/dispatch differ -> hash must differ
+            ledger = json.loads((root / "functions.json").read_text())
+            ledger["00100200"]["status"] = "excluded"
+            (root / "functions.json").write_text(json.dumps(ledger, indent=1, sort_keys=True))
+            m2, _s2, _d2 = export.build_manifest(str(root), COMMIT)
+            self.assertEqual(m1["files"], m2["files"])  # file part alone would collide
+            self.assertNotEqual(m1["bundle_sha256"], m2["bundle_sha256"])
+
     def test_verify_ok_then_tamper_fails(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = make_root(tmp)
@@ -101,7 +117,7 @@ class BundleTests(unittest.TestCase):
             export.write_bundle(str(root), out, commit=COMMIT)
             self.assertEqual(export.verify_bundle(str(root), out, commit=COMMIT), [])
             # tamper with a shipped source
-            p = Path(out) / "src/work8/x/func_00100000.c"
+            p = Path(out) / "src/game/x/func_00100000.c"
             p.write_text("void f(void){ /* tampered */ }\n")
             problems = export.verify_bundle(str(root), out, commit=COMMIT)
             self.assertTrue(any("func_00100000.c" in p for p in problems), problems)

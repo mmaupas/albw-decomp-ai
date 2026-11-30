@@ -11,7 +11,7 @@ not included either.
 
 - New contributor? `CONTRIBUTING.md` — the three doors: match a function / improve a tool / build from an export bundle.
 - How the pipeline fits together and which tool decides what: `docs/architecture.md`.
-- The end-to-end matching loop, with or without armcc (CI gate as reviewer): `docs/matching.md`.
+- The end-to-end matching loop, with or without armcc (byte-exact gate as reviewer where provisioned — see "Gate status" in `docs/matching.md`): `docs/matching.md`.
 - Which tools exist and what each is for: the registry `shared/tools.json` (CI-enforced).
 
 ## Status

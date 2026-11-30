@@ -2,9 +2,20 @@
 
 Goal: turn one unmatched function into a byte-exact match. Two modes —
 **with armcc locally** (you run the oracle yourself) or **without armcc**
-(you push source + registration; the rebuild-gate workflow in CI compiles
-with armcc from secrets and is the reviewer, byte-exactly). You do not need
-armcc to contribute.
+(you push source + registration; CI runs the offline checks on every PR, and
+the byte-exact image gate runs wherever the maintainer has provisioned
+`code.bin` + armcc — see "Gate status" below). You do not need armcc to
+contribute.
+
+> **Gate status (2026-11-30):** the GitHub secrets `CODE_BIN_B64` /
+> `ARMCC_ZIP_B64` are **not provisioned**, so the `rebuild-gate` CI job always
+> takes its skip path (warning, exit 0) — the byte-exact gate has never run in
+> GitHub CI. It currently runs only on the maintainer's PC box
+> (`logs/rebuild/`). Putting `code.bin` (copyrighted game content) and armcc
+> into CI secrets is a legal-posture question left open for ST5. Until then:
+> every PR is judged by the **offline** checks only, and source PRs are
+> byte-verified by the maintainer's box gate before/after merge — not
+> automatically in CI.
 
 Rules that never bend (see `AGENTS.md`): never claim a match you did not
 verify (`fn.py check` → `RESULT: MATCH` is the only registration); honest
@@ -43,19 +54,24 @@ Manual paths when the loop stalls: `dna.py query 0xADDR` (structural twins),
 `shared/include/albw_shapes.h` must be byte-exact at >= 3 distinct registered
 call sites; then `reharvest.py next` re-harvests its families).
 
-## Mode B — no armcc: CI is the reviewer
+## Mode B — no armcc: push source + registration, offline CI + maintainer gate judge
 
 1. Write the source under the ST4 module scheme — `src/game/<module>/` (or `src/twins/` for auto batches, `src/sead/` for engine-named code; see `tools/migrate_src_paths.py --dry-run` for the mapping) — with local `#include`s relative to the file.
 2. Add the `functions.json` entry for the address in the canonical format
    (`json.dumps(..., indent=1, sort_keys=True)`, every line lstripped), with
    the exact `cc`/`flags` you want — copy them from a similar entry.
 3. Run `python tools/audit.py` locally; it must print `RESULT: CLEAN`.
-4. Push a PR touching `functions.json` + `src/**`. The `rebuild-gate`
-   workflow provisions `code.bin` + armcc from secrets, recompiles every
-   honest source, places the bytes at the original addresses, and compares the
-   whole image SHA-1 (`rebuild_check.py` → `RESULT: EXACT MATCH`). That gate
-   is the reviewer: byte-exact, automatic, no trusted humans. Fork PRs without
-   secrets skip with a warning — same-repo PRs run the full gate.
+4. Push a PR touching `functions.json` + `src/**`. Every PR gets the offline
+   checks (`offline.yml`: tests, tool registry, `audit.py`, README/census/
+   LESSONS freshness). The byte-exact image gate (`rebuild-gate.yml` →
+   `rebuild_check.py` → `RESULT: EXACT MATCH`, whole-image SHA-1) runs **only
+   where the maintainer has provisioned `code.bin` + armcc**; with no secrets
+   set (the current state — see "Gate status" above) the CI job skips with a
+   warning and exits 0, so the PR is **not** auto-judged byte-exactly. If you
+   have `code.bin` + armcc yourself, run `python tools/fn.py check <src>
+   0xADDR` and paste `RESULT: MATCH`; the maintainer runs the full image gate
+   on the PC box around the merge. `RESULT: MATCH` / `RESULT: EXACT MATCH`
+   remain the only acceptance — never claim an unverified match.
 
 ## What counts as what
 

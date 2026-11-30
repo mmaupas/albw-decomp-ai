@@ -13,9 +13,13 @@ on:
       - 'src/**'
       - 'tools/rebuild_check.py'
       - '.github/workflows/rebuild-gate.yml'
-  # PRs get the same byte-exact gate (same-repo PRs see the secrets; fork PRs
-  # skip with a warning below) — the gate workflow is the reviewer, see
-  # docs/matching.md "Mode B".
+  # PRs touching the gated paths run the same job, BUT no secrets are
+  # provisioned as of 2026-11-30 (CODE_BIN_B64/ARMCC_ZIP_B64 unset — putting
+  # code.bin/armcc into CI secrets is an open ST5 legal-posture decision), so
+  # every run currently takes the skip path below (warning, exit 0) and the
+  # byte-exact gate runs only on the maintainer's PC box (logs/rebuild/).
+  # Until secrets exist, PRs are judged by offline.yml + the box gate, NOT by
+  # this workflow — see docs/matching.md "Gate status".
   pull_request:
     paths:
       - 'functions.json'

@@ -21,7 +21,7 @@ direction, see `tests/test_tool_registry.py`).
 | Question | Decider |
 |---|---|
 | Is one function byte-exact? | `tools/fn.py check` → `RESULT: MATCH`. The only per-function judge; tools propose, the oracle judges |
-| Is the whole image byte-exact? | `tools/rebuild_check.py` → `RESULT: EXACT MATCH`, run by the `rebuild-gate` workflow (armcc + `code.bin` from secrets) |
+| Is the whole image byte-exact? | `tools/rebuild_check.py` → `RESULT: EXACT MATCH`, run by the `rebuild-gate` workflow only where `code.bin` + armcc are provisioned (no CI secrets as of 2026-11-30 — currently the maintainer's PC box; see `docs/matching.md` "Gate status") |
 | May a source/registration be published? | `tools/worklist.py register` (refuses `src_lifted/`, enforces path/hack rules) + `tools/audit.py` (offline invariants, runs in CI on every push/PR) |
 | Is a shape admissible to `shared/include/albw_shapes.h`? | `tools/shape_verify.py` — byte-exact at >= 3 distinct registered call sites, honest; verdicts in `shared/shape_verification.json`, LESSONS.md block CI-fresh |
 | Does a function behave like the original? | `tools/behavioral_oracle.py` via `worklist.py verify` → `semantic_match` (never counts as honest bytes) |
@@ -71,5 +71,9 @@ Coverage loop (backlog ranking + future app funnel):
   (generated README blocks), `shape_verify.py lessons`
 - `rebuild-gate.yml` (push to master + PRs touching `functions.json`, `src/**`,
   `tools/rebuild_check.py`, the workflow): provisions `code.bin` + armcc from
-  secrets, runs `rebuild_check.py --list-mismatches`; skips with a warning if
-  secrets are absent (e.g. fork PRs)
+  secrets and runs `rebuild_check.py --list-mismatches`. **No secrets are
+  provisioned as of 2026-11-30** (provisioning `code.bin`/armcc as CI secrets
+  is an open ST5 legal-posture decision), so in GitHub CI this job always
+  skips with a warning and exits 0 — the byte-exact gate currently runs only
+  on the maintainer's PC box (`logs/rebuild/`). PRs are therefore judged in CI
+  by `offline.yml` only, plus the maintainer's box gate around the merge.

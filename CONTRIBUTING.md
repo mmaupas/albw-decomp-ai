@@ -18,9 +18,12 @@ See `docs/matching.md` for the full loop. Short version: with `code.bin` +
 armcc locally, `python tools/worklist.py next` → `refine.py` → `fn.py check`
 → `worklist.py register`. **Without armcc**: write the source, add the
 `functions.json` entry, run `python tools/audit.py` (must be CLEAN), push a
-PR — the `rebuild-gate` workflow in CI compiles with armcc and judges
-byte-exactly. `RESULT: MATCH` (per function) / `RESULT: EXACT MATCH` (image
-gate) is the only acceptance; never claim an unverified match.
+PR — every PR gets the offline CI checks; the byte-exact image gate runs
+where the maintainer has provisioned `code.bin` + armcc (no CI secrets are
+provisioned as of 2026-11-30 — an open ST5 legal decision — so today that
+means the maintainer's PC box, not GitHub CI; see "Gate status" in
+`docs/matching.md`). `RESULT: MATCH` (per function) / `RESULT: EXACT MATCH`
+(image gate) is the only acceptance; never claim an unverified match.
 
 ## Door 2 — Improve a tool
 
@@ -79,5 +82,7 @@ python tools/shape_verify.py lessons         # LESSONS.md shape block current?
 ```
 
 CI (`offline.yml`) runs all of the above plus the two tool-registry checks on
-every push/PR; `rebuild-gate.yml` runs the byte-exact image gate where
-secrets are available.
+every push/PR; `rebuild-gate.yml` runs the byte-exact image gate **only where
+the secrets are provisioned** — none are as of 2026-11-30 (open ST5 decision,
+see `docs/matching.md` "Gate status"), so in GitHub CI it currently skips
+with a warning and exits 0; the full gate runs on the maintainer's PC box.

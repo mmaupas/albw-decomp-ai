@@ -23,7 +23,9 @@ decomp commit hash. Never code.bin, never armcc, never SDK material, never logs/
 The app repo builds EXCLUSIVELY from bundles; bug reports cite
 manifest.bundle_sha256 + manifest.commit. Reproducible: the same commit tree
 yields the same bundle_sha256 — no timestamps, no absolute paths, files sorted;
-bundle_sha256 = sha256 over the canonical JSON of {commit, files}.
+bundle_sha256 = sha256 over the canonical JSON of {commit, files, slots, dispatch}
+(files pin the shipped bytes; slots/dispatch pin the ledger-derived content, so
+a dirty-tree export with a --commit override cannot collide with a clean one).
 
 Dispatch precedence (build-time resolution, one implementation per slot):
   honest / hack / semantic_match -> source file
@@ -153,7 +155,16 @@ def build_manifest(root, commit):
     counts = {"slots": len(dispatch), "files": len(file_list)}
     for d in dispatch.values():
         counts[d["impl"]] = counts.get(d["impl"], 0) + 1
-    bundle_sha256 = hashlib.sha256(_canon({"commit": commit, "files": file_list})).hexdigest()
+    slots_doc = {"schema": SCHEMA, "slots": dict(sorted(ledger.items()))}
+    dispatch_doc = {
+        "schema": SCHEMA,
+        "precedence": ["source(honest)", "source(hack)", "source(semantic_match)",
+                       "lifted", "hle_stub"],
+        "slots": dispatch,
+    }
+    bundle_sha256 = hashlib.sha256(_canon({"commit": commit, "files": file_list,
+                                            "slots": slots_doc["slots"],
+                                            "dispatch": dispatch_doc["slots"]})).hexdigest()
     manifest = {
         "schema": SCHEMA,
         "kind": KIND,
@@ -164,13 +175,6 @@ def build_manifest(root, commit):
         "counts": counts,
         "files": file_list,
         "bundle_sha256": bundle_sha256,
-    }
-    slots_doc = {"schema": SCHEMA, "slots": dict(sorted(ledger.items()))}
-    dispatch_doc = {
-        "schema": SCHEMA,
-        "precedence": ["source(honest)", "source(hack)", "source(semantic_match)",
-                       "lifted", "hle_stub"],
-        "slots": dispatch,
     }
     return manifest, slots_doc, dispatch_doc
 

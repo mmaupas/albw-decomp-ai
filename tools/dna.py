@@ -270,7 +270,7 @@ def query(addr, as_json=False):
 
 
 def acceptance(n=20, seed=42, as_json=False):
-    """Phase-1 gate (AUTOMATION_PLAN.md): rank quality on known matches.
+    """Phase-1 gate (docs/history/AUTOMATION_PLAN.md): rank quality on known matches.
 
     Samples n honest-matched functions and checks their query results:
       twin  — top-5 contains another function registered from the SAME source

@@ -9,7 +9,7 @@ The heavy lifting is done by `covtool`, a tiny Rust binary that links
 zakuro-core (github.com/fearkov/zakuro) and steps the interpreter
 instruction by instruction, counting every PC exactly. covtool is NOT
 committed (it lives outside the repo, next to a zakuro checkout with a
-small coverage patch applied; see docs/RECOMP_IDEAS.md section 2); this
+small coverage patch applied; see docs/history/RECOMP_IDEAS.md section 2); this
 wrapper just locates it, runs it, and drops the JSONL where coverage_rank.py
 expects it.
 
@@ -125,7 +125,7 @@ def cmd_scenario(args):
         return 2
     if not os.path.exists(args.covtool):
         print("covtool binary not found at %s\n"
-              "build it from a zakuro checkout (see docs/RECOMP_IDEAS.md section 2)"
+              "build it from a zakuro checkout (see docs/history/RECOMP_IDEAS.md section 2)"
               % args.covtool, file=sys.stderr)
         return 2
     replay = args.replay or scenario_replay_path(args.name)
@@ -191,7 +191,7 @@ def main():
         return 2
     if not os.path.exists(args.covtool):
         print("covtool binary not found at %s\n" % args.covtool +
-              "build it from a zakuro checkout (see docs/RECOMP_IDEAS.md section 2)",
+              "build it from a zakuro checkout (see docs/history/RECOMP_IDEAS.md section 2)",
               file=sys.stderr)
         return 2
     frames = args.frames or 600

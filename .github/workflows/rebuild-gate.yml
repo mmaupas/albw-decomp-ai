@@ -13,6 +13,15 @@ on:
       - 'src/**'
       - 'tools/rebuild_check.py'
       - '.github/workflows/rebuild-gate.yml'
+  # PRs get the same byte-exact gate (same-repo PRs see the secrets; fork PRs
+  # skip with a warning below) — the gate workflow is the reviewer, see
+  # docs/matching.md "Mode B".
+  pull_request:
+    paths:
+      - 'functions.json'
+      - 'src/**'
+      - 'tools/rebuild_check.py'
+      - '.github/workflows/rebuild-gate.yml'
 permissions:
   contents: read
 jobs:

@@ -7,6 +7,13 @@ so that anyone who wants to can continue it.
 **No game binary, data files or assets are included.** You need your own copy of the game's code binary. The compiler is
 not included either.
 
+## Start here
+
+- New contributor? `CONTRIBUTING.md` — the three doors: match a function / improve a tool / build from an export bundle.
+- How the pipeline fits together and which tool decides what: `docs/architecture.md`.
+- The end-to-end matching loop, with or without armcc (CI gate as reviewer): `docs/matching.md`.
+- Which tools exist and what each is for: the registry `shared/tools.json` (CI-enforced).
+
 ## Status
 
 <!-- generated:status -->
@@ -63,12 +70,13 @@ textual constructs, not every semantic trick; passing it is not proof of honesty
 | `shared/symbols.jsonl` | Names inferred for some functions |
 | `shared/extra_starts.txt`, `shared/not_starts.txt` | Corrections to the function table |
 | `funcs.json` | The function table: start addresses, call targets, pointers. Addresses only, no code |
-| `tools/fn.py` | Disassembly, cross-references, and the byte-exact checker |
-| `tools/audit.py` | Offline invariant audit of `functions.json` + status-table stats |
-| `tools/lift.py` | ARM32 semantic lifter for unmatched functions (`src_lifted/`, status `lifted`) |
-| `tools/hybrid_build.py` | Hybrid image builder (`build/hybrid.bin`: matched + lifted + original bytes) |
-| `tools/objdiff.py`, `tools/setup_objdiff.py` | objdiff-cli wrapper (object-level diffs) + its one-time pinned-binary setup |
-| `tools/sdkmap.py` | SDK fingerprinting pipeline (nnsdk inventory, offline `plan`, phone-gated `fingerprint`/`try-compile`) |
+| `tools/` | Live tools — the registry `shared/tools.json` lists each with purpose, owner category (ledger/research/export), status, test file. `tools/fn.py` is the byte-exact checker, `tools/worklist.py` the driver, `tools/audit.py` the offline audit |
+| `tools/archive/` | Dead one-shot tools, kept in git, excluded from CI (see its README) |
+| `shared/tools.json` | Tool registry — one entry per live tool; CI fails on any drift in either direction |
+| `docs/` | `architecture.md` (pipeline map), `matching.md` (contributor loop), `LESSONS.md` (measured lessons), `history/` (narrative records, unchanged) |
+| `CONTRIBUTING.md` | The three doors: match a function / improve a tool / build from an export bundle |
+| `logs/` | Tool state — gitignored except `logs/README.md`, which lists every state directory + prune commands |
+| `build/` | Build outputs, never committed: `hybrid.bin` (testing artifact) and `bundle/` from `python tools/export.py` (the pinned export bundle the app repo builds from) |
 | `shared/nnsdk_inventory.json` | Generated metadata inventory of `3dsdecomp/nnsdk` @ `d50a4b8` (names, mangled patterns, paths, hashes — no SDK source) |
 
 ## Requirements
@@ -84,7 +92,7 @@ textual constructs, not every semantic trick; passing it is not proof of honesty
 
 The lifting/hybrid/oracle tools (`tools/lift.py`, `tools/hybrid_build.py`, `worklist.py verify`) use the same
 inputs: `lift`/`batch` and the full hybrid build need `code.bin` (+ armcc under Wine), and `verify` additionally
-needs the Zakuro replay corpus in `logs/coverage/` and a 3dsrecomp build (see `docs/RECOMP_IDEAS.md`). Without
+needs the Zakuro replay corpus in `logs/coverage/` and a 3dsrecomp build (see `docs/history/RECOMP_IDEAS.md`). Without
 them every one of these commands degrades to an offline plan or a printed list of the exact commands to run
 later on the phone — nothing is faked or skipped silently.
 
@@ -118,7 +126,7 @@ extension. Legacy checkpoints predate strict relocation checking and require an 
 
 The refiner also has an opt-in **repair proposal pass** (roadmap H3), inspired by
 [RetroReversing/decomp-repair](https://github.com/RetroReversing/decomp-repair) (AGPL-3.0-only; ideas ported, none of
-its source committed — see `docs/AUTOMATION_PLAN.md` phase 9). `python3 tools/refine.py 0xADDR --proposals repair
+its source committed — see `docs/history/AUTOMATION_PLAN.md` phase 9). `python3 tools/refine.py 0xADDR --proposals repair
 --repair-budget 12` checks single-change variants of the current near-miss (literal nudges from the diff words,
 branch-arm swaps, bool casts, register hints, local lifetimes, operand order, explicit casts, volatile placement)
 after the dna-twin waves and before the synth fallback; `python3 tools/refine.py propose [--json]` lists the same
@@ -153,7 +161,7 @@ recompiled with armcc, lifted stubs, and the original `code.bin` bytes for every
 jobs stay serialized under the repository lock (`--jobs 1`). `worklist.py verify` records an
 oracle-verified candidate as `semantic_match` with a `wall_class` (byte diffs remain, behavior equal on
 the replay corpus); it never counts toward honest bytes. The parked walls 005AB1D0, 0059F7B8, 005A8AA0,
-005CBE9C are the first eligible `verify` candidates. See `docs/AUTOMATION_PLAN.md` phase 7.
+005CBE9C are the first eligible `verify` candidates. See `docs/history/AUTOMATION_PLAN.md` phase 7.
 
 ## Object-level diffing (objdiff-cli)
 
@@ -207,7 +215,7 @@ uv run python tools/sdkmap.py try-compile 0x<ADDR> --nnsdk-dir <nnsdk-clone> --r
 
 Without `code.bin`/armcc, `fingerprint` and `try-compile` exit 2 and print the exact phone commands.
 A successful SDK match registers through the standard `worklist.py register` flow with a
-`sdk:nnsdk <path>@<rev>` note on the entry. See `docs/AUTOMATION_PLAN.md` phase 8.
+`sdk:nnsdk <path>@<rev>` note on the entry. See `docs/history/AUTOMATION_PLAN.md` phase 8.
 
 ## How it was made
 

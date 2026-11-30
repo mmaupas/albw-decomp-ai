@@ -20,7 +20,7 @@ byte-exact).
 
 `report` --json rows carry the legacy fields (addr/kind/frac/checks/origin/
 hypothesis) plus the aligned ecosystem fields score/max_score/diff/flags_tried/
-permuter added side by side (field map: docs/AUTOMATION_PLAN.md phase 10);
+permuter added side by side (field map: docs/history/AUTOMATION_PLAN.md phase 10);
 `status` --json adds the permuter tried-cache hit-rate summary.
 
 `verify` (roadmap C2+C3) runs the behavioral oracle for one candidate
@@ -34,7 +34,7 @@ honest bytes. Serialized through the repo lock, budgeted (--budget oracle
 runs per invocation), resumable (logs/verify/<ADDR>/state.json). Without
 the corpus/harness/ROM it prints exactly how to produce them and exits
 non-zero. First eligible candidates: the parked walls 005AB1D0,
-0059F7B8, 005A8AA0, 005CBE9C (docs/AUTOMATION_PLAN.md phase 7).
+0059F7B8, 005A8AA0, 005CBE9C (docs/history/AUTOMATION_PLAN.md phase 7).
 
 State: logs/autodecomp/state.json. Subprocesses run with hard timeouts
 (OOM/hang rules live here, not in the agent's memory).
@@ -427,7 +427,7 @@ Produce the Zakuro replay corpus and harness on the phone (Termux), then re-run:
   #    tools/behavioral_oracle.py docstring; ov.c is the RECOMP_OVERRIDE skeleton
   #    this command emits at logs/verify/{addr}/override.c
   # 3. then: uv run python tools/worklist.py verify {addr} --count 500
-See docs/RECOMP_IDEAS.md section 3 and docs/AUTOMATION_PLAN.md phase 7."""
+See docs/history/RECOMP_IDEAS.md section 3 and docs/history/AUTOMATION_PLAN.md phase 7."""
 
 
 def find_corpus():

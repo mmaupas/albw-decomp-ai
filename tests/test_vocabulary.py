@@ -4,7 +4,7 @@ ecosystem fields (score/max_score, diff, flags_tried, permuter) ALONGSIDE
 the pre-existing fields, which keep their names and semantics. Nothing is
 renamed or dropped: score == frac == words/total (the word-match fraction),
 max_score == 1.0, diff exposes the OP/REG/PERM class numerically, and the
-field map is documented in docs/AUTOMATION_PLAN.md phase 10.
+field map is documented in docs/history/AUTOMATION_PLAN.md phase 10.
 """
 import contextlib
 import io

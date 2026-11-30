@@ -1,0 +1,237 @@
+{
+  "schema": 1,
+  "description": "Tool registry (roadmap ST1): one entry per live tool in tools/. CI (tests/test_tool_registry.py) fails on any drift: a live tool without an entry, or an entry without a live tools/<name>.py. Dead one-shot tools live in tools/archive/ (excluded from CI, kept in git) and must NOT have entries. New-tool rule: no registry entry, no merge.",
+  "live_dir": "tools",
+  "archive_dir": "tools/archive",
+  "categories": [
+    "ledger",
+    "research",
+    "export"
+  ],
+  "statuses": [
+    "active",
+    "retired"
+  ],
+  "tools": [
+    {
+      "name": "audit",
+      "purpose": "Offline invariant audit of functions.json and generated docs; needs neither code.bin nor armcc (CI: tools/audit.py, audit.py readme).",
+      "category": "ledger",
+      "status": "active",
+      "test": "tests/test_ledger.py"
+    },
+    {
+      "name": "behavioral_oracle",
+      "purpose": "3dsrecomp/Zakuro verify-harness wrapper: behavioral oracle behind worklist.py verify (semantic_match).",
+      "category": "research",
+      "status": "active",
+      "test": "tests/test_ledger.py"
+    },
+    {
+      "name": "census",
+      "purpose": "Byte census of the non-matched .text tail (roadmap L0): pools + per-recipe/shape/svc rankings; canonical outputs shared/census.json + docs/census.md are CI freshness-checked (census.py check).",
+      "category": "research",
+      "status": "active",
+      "test": "tests/test_census.py"
+    },
+    {
+      "name": "common",
+      "purpose": "Shared tool plumbing: binary loading, atomic writes, file locks, canonical JSON helpers.",
+      "category": "ledger",
+      "status": "active",
+      "test": "tests/test_publication.py"
+    },
+    {
+      "name": "coverage_rank",
+      "purpose": "Rank the near-miss backlog by execution coverage from logs/coverage (executed.jsonl + corpus).",
+      "category": "research",
+      "status": "active",
+      "test": "tests/test_ledger.py"
+    },
+    {
+      "name": "coverage_run",
+      "purpose": "Run Zakuro headless over the USA ROM to record executed-function coverage; scripted scenario replays.",
+      "category": "research",
+      "status": "active",
+      "test": "tests/test_ledger.py"
+    },
+    {
+      "name": "coverage_scenarios",
+      "purpose": "Generate deterministic ZAKURO_REPLAY input scenarios (tools/coverage-scenarios/) for coverage runs.",
+      "category": "research",
+      "status": "active",
+      "test": "tests/test_ledger.py"
+    },
+    {
+      "name": "dehack",
+      "purpose": "De-hack sweep: convert weak/__schedule_barrier hack matches to honest, re-checking with the original flags.",
+      "category": "ledger",
+      "status": "active",
+      "test": "tests/test_publication.py"
+    },
+    {
+      "name": "dna",
+      "purpose": "Structural DNA index over all functions (logs/dna.jsonl): mnemonic/store-map twin queries.",
+      "category": "research",
+      "status": "active",
+      "test": "tests/test_offline_data.py"
+    },
+    {
+      "name": "export",
+      "purpose": "Emit the pinned export bundle (matched sources + lifted scaffolds + slot status map + dispatch manifest, stamped with the decomp commit hash); the app repo builds exclusively from bundles, bug reports cite the bundle hash.",
+      "category": "export",
+      "status": "active",
+      "test": "tests/test_export.py"
+    },
+    {
+      "name": "fn",
+      "purpose": "Per-function oracle: show/xref/check against code.bin with armcc; RESULT: MATCH is the only registration.",
+      "category": "ledger",
+      "status": "active",
+      "test": "tests/test_verification.py"
+    },
+    {
+      "name": "hybrid_build",
+      "purpose": "Hybrid image builder (build/hybrid.bin, testing artifact only): matched+lifted+original layers, never a release artifact.",
+      "category": "export",
+      "status": "active",
+      "test": "tests/test_hybrid.py"
+    },
+    {
+      "name": "lift",
+      "purpose": "ARM32 semantic lifter: unmatched functions to src_lifted/ scaffolds, status lifted (never byte-exact, never registered).",
+      "category": "ledger",
+      "status": "active",
+      "test": "tests/test_lift.py"
+    },
+    {
+      "name": "migrate_src_paths",
+      "purpose": "ST4 re-home migration: explicit old-prefix->new-prefix table moving src/ to src/game|sead|twins/ and mirroring src_lifted/, with include rebasing; --check verifies the tree stays re-homed.",
+      "category": "ledger",
+      "status": "retired",
+      "test": "tests/test_migrate_src_paths.py",
+      "status_note": "RETIRED after one use: applied in 3cc83ae (PR #7, gate EXACT MATCH on the new tree). Kept for --check/--dry-run audits of the path scheme; no new migrations planned."
+    },
+    {
+      "name": "objdiff",
+      "purpose": "Stdlib-only wrapper around objdiff-cli for object-level, data-aware diffing of near-miss candidates.",
+      "category": "research",
+      "status": "active",
+      "test": "tests/test_objdiff.py"
+    },
+    {
+      "name": "permuter",
+      "purpose": "Spec-grid variant sweep with persistent tried-cache; proposes variants, fn.py judges.",
+      "category": "research",
+      "status": "active",
+      "test": "tests/test_permuter_tried.py"
+    },
+    {
+      "name": "proposals_repair",
+      "purpose": "Single-edit repair proposals over near-miss sources; proposes, never judges.",
+      "category": "research",
+      "status": "retired",
+      "test": "tests/test_proposals_repair.py",
+      "status_note": "RETIRED 2026-11-24 (roadmap Part 0, falsified): single-edit repair 0/160 triaged, 23 variants all rejected; residuals at OP 29-253 are structurally divergent. Kept in tools/ because refine.py imports it (--proposals repair stays wired); no new campaigns."
+    },
+    {
+      "name": "rebuild_check",
+      "purpose": "Byte-exact global gate: recompile every honest source, place at original addresses, SHA-1 image compare (EXACT MATCH).",
+      "category": "ledger",
+      "status": "active",
+      "test": "tests/test_hybrid.py"
+    },
+    {
+      "name": "recipes",
+      "purpose": "Machine-checkable recipe corpus (shared/recipes.json): positive target-shape constructs and hard-skip negatives.",
+      "category": "research",
+      "status": "active",
+      "test": "tests/test_offline_data.py"
+    },
+    {
+      "name": "refine",
+      "purpose": "Closed-loop refiner: diff-class-driven mutation around the fn.py oracle with twin/synth starts.",
+      "category": "research",
+      "status": "active",
+      "test": "tests/test_workflows.py"
+    },
+    {
+      "name": "reharvest",
+      "purpose": "Re-harvest admitted shape families (dna twins + refine + register) after every admitted shape batch.",
+      "category": "research",
+      "status": "active",
+      "test": "tests/test_reharvest.py"
+    },
+    {
+      "name": "relocations",
+      "purpose": "Fail-closed ARM ELF relocation validator shared by fn/refine/shape_verify; unknown symbols never pass.",
+      "category": "ledger",
+      "status": "active",
+      "test": "tests/test_verification.py"
+    },
+    {
+      "name": "sdkmap",
+      "purpose": "SDK fingerprinting pipeline (nnsdk inventory/plan/fingerprint/try-compile); identification-only, no vendored SDK.",
+      "category": "research",
+      "status": "retired",
+      "test": "tests/test_sdkmap.py",
+      "status_note": "RETIRED 2026-11-24 (roadmap Part 0, falsified): excluded-library = sead/engine, not Nitro SDK (0/13 real try-compiles, zero svc/sead call graphs); sdkmap stays identification-only with no positive control. Kept in tools/ per ST1; state under logs/sdkmap/."
+    },
+    {
+      "name": "setup_objdiff",
+      "purpose": "One-time pinned objdiff-cli installer (SHA-256 verified) into gitignored tools/bin/.",
+      "category": "research",
+      "status": "active",
+      "test": "tests/test_objdiff.py"
+    },
+    {
+      "name": "shape_verify",
+      "purpose": "Shape admission protocol: byte-exact at >=3 distinct registered call sites; verdicts in shared/shape_verification.json; CI lessons freshness check.",
+      "category": "research",
+      "status": "active",
+      "test": "tests/test_shape_verify.py"
+    },
+    {
+      "name": "shapemine",
+      "purpose": "Mine shapes over the matched corpus and rank unlock potential for shape_verify admission.",
+      "category": "research",
+      "status": "active",
+      "test": "tests/test_shapemine.py"
+    },
+    {
+      "name": "sweep",
+      "purpose": "Variant sweep with diff-classification feedback for one near-miss address.",
+      "category": "research",
+      "status": "active",
+      "test": "tests/test_workflows.py"
+    },
+    {
+      "name": "synth",
+      "purpose": "Skeleton synthesizer: negative-recipe check, then store-map skeleton + sweep spec for an address.",
+      "category": "research",
+      "status": "active",
+      "test": "tests/test_workflows.py"
+    },
+    {
+      "name": "synth_rom",
+      "purpose": "Build the synthetic decrypted USA .3ds for Zakuro coverage from code.bin + the EU container in logs/rom/.",
+      "category": "research",
+      "status": "active",
+      "test": "tests/test_ledger.py"
+    },
+    {
+      "name": "triage",
+      "purpose": "Classify unindexed functions (svc/coprocessor/linker artifacts vs armcc-producible) into logs/triage.",
+      "category": "research",
+      "status": "active",
+      "test": "tests/test_offline_data.py"
+    },
+    {
+      "name": "worklist",
+      "purpose": "Worklist driver (next/register/verify/report/status); register refuses lifted sources; verify wires the behavioral oracle.",
+      "category": "ledger",
+      "status": "active",
+      "test": "tests/test_workflows.py"
+    }
+  ]
+}

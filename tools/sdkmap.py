@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""SDK fingerprinting pipeline (roadmap H1, AUTOMATION_PLAN phase 8).
+"""SDK fingerprinting pipeline (roadmap H1, docs/history/AUTOMATION_PLAN.md phase 8).
 
   python tools/sdkmap.py inventory --nnsdk-dir PATH [--out shared/nnsdk_inventory.json] [--json]
   python tools/sdkmap.py plan [--filter excluded_library,unmatched] [--limit N] [--json]
@@ -14,7 +14,7 @@ compiler and flags. The public reconstruction 3dsdecomp/nnsdk
 (https://github.com/3dsdecomp/nnsdk) is cloned at session time into an
 UNTRACKED working directory; its source is never committed (it ships no
 LICENSE file at the pinned revision, and this repo never vendors SDK
-material - see AGENTS.md and docs/AUTOMATION_PLAN.md phase 8). The only
+material - see AGENTS.md and docs/history/AUTOMATION_PLAN.md phase 8). The only
 committed artifact is a generated metadata inventory:
 shared/nnsdk_inventory.json (names, mangled-name patterns, namespaces,
 source paths inside nnsdk, kind, per-file structure hash). No game-derived

@@ -7,7 +7,7 @@
 --coverage is repeatable and accepts files or directories; a directory
 (e.g. logs/coverage) merges executed.jsonl plus every corpus/*.jsonl in it,
 summing hits — that is the scripted-gameplay corpus from
-`coverage_run.py scenario <name>` (see docs/RECOMP_IDEAS.md section 2b).
+`coverage_run.py scenario <name>` (see docs/history/RECOMP_IDEAS.md section 2b).
 
 Idea (logs/decomp-tools-review.md, part 5A "coverage feedback loop"): a
 matching decomp should work on what the game actually executes, not only on

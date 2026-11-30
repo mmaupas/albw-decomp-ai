@@ -15,6 +15,12 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Regression tests (no proprietary inputs)
         run: python -m unittest discover -s tests -v
+      - name: 'CI check 1: live tool without registry entry fails'
+        run: python -m unittest tests.test_tool_registry.TestToolRegistry.test_live_tool_without_registry_entry_fails -v
+      - name: 'CI check 2: registry entry without tool fails'
+        run: python -m unittest tests.test_tool_registry.TestToolRegistry.test_registry_entry_without_tool_fails -v
+      - name: Export bundle reproducibility (one command, clean checkout)
+        run: python tools/export.py --repro-check
       - name: Metadata and source audit
         run: python tools/audit.py
       - name: Generated README freshness

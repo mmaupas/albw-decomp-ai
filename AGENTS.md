@@ -134,12 +134,25 @@ The workflow lives in the tools, not in this file — every tool prints a
   status `lifted`), `hybrid_build.py` (hybrid image builder,
   `build/hybrid.bin` testing artifact), `sdkmap.py` (SDK fingerprinting
   pipeline, phase 8: nnsdk metadata inventory, offline `plan`, phone-only
-  `fingerprint`/`try-compile`; state `logs/sdkmap/`). Each tool's docstring
-  is its documentation.
+  `fingerprint`/`try-compile`; state `logs/sdkmap/`), `export.py` (pinned
+  export bundle for the app repo: `python tools/export.py`, stamped with the
+  commit hash; CI checks reproducibility). Each tool's docstring
+  is its documentation. `shared/tools.json` is the registry of live tools
+  (one entry per `tools/*.py`: purpose, owner category
+  ledger/research/export, status, test file; retired-but-kept tools carry an
+  explicit `status_note`); CI fails if a live tool lacks an entry or an
+  entry lacks a tool — new-tool rule: no registry entry, no merge. Dead
+  one-shot tools are kept in `tools/archive/` (see its README), excluded
+  from CI, kept in git.
 - `src_lifted/` — lifted semantic scaffolds (`func_<ADDR>.c`, LIFTED
   banner). Committable like any `src/` file, but never registrable as
   matched (see rule 5).
 - `docs/LESSONS.md` — what worked and what didn't, with open problems.
+- `docs/architecture.md`, `docs/matching.md`, `CONTRIBUTING.md` — the audience
+  docs (pipeline map / contributor loop / three doors); `docs/README.md`
+  indexes them; narrative records live in `docs/history/` unchanged.
+  `logs/README.md` explains every state directory under `logs/` + prune
+  commands (logs/ is gitignored except that README).
 - Tool state (all gitignored, regenerable/resumable): `logs/dna.jsonl`
   (structural index, rebuild with `dna.py index`), `logs/refine/<addr>/`,
   `logs/autodecomp/state.json` (worklist state), `logs/triage/`,

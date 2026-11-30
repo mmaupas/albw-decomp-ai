@@ -1,7 +1,7 @@
 """Repair proposal pass (roadmap H3): single-change source variants for near-misses.
 
 Inspired by RetroReversing/decomp-repair (AGPL-3.0-only; ideas ported, no source
-committed — see docs/AUTOMATION_PLAN.md phase 9): given an existing near-miss
+committed — see docs/history/AUTOMATION_PLAN.md phase 9): given an existing near-miss
 candidate source, emit ordered variants, each altering ONE thing armcc 4.1 is
 sensitive to: a literal's value or type, a local's lifetime, which register
 carries an argument, operand order, branch arm order, explicit casts, volatile

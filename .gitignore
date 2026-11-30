@@ -5,7 +5,8 @@ tools/armcc/
 # pinned third-party tool binaries (tools/setup_objdiff.py downloads these
 # manually, SHA-256 verified; never committed, never fetched at build time)
 tools/bin/
-# build and check outputs
+# build and check outputs (hybrid.bin, export bundle)
+build/
 *.o
 check_log.jsonl
 __pycache__/
@@ -23,6 +24,7 @@ logs/triage/
 logs/refine/
 logs/refine_acceptance*.log
 logs/autodecomp/
-# merge cleanup: logs and backups never committed
-logs/
+# merge cleanup: logs and backups never committed (except this directory's README)
+logs/*
+!logs/README.md
 *.bak
